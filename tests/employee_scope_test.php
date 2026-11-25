@@ -36,6 +36,20 @@ foreach ($validAdminRoles as $role) {
         exit(1);
     }
 }
+foreach ($validAdminRoles as $role) {
+    if (admin_role_from_input($role) !== $role) {
+        fwrite(STDERR, 'The account role input must preserve ' . $role . '.' . PHP_EOL);
+        exit(1);
+    }
+}
+if (admin_role_from_input(null) !== 'manager' || admin_role_from_input('') !== 'manager') {
+    fwrite(STDERR, 'Missing management roles must retain the manager default.' . PHP_EOL);
+    exit(1);
+}
+if (admin_role_from_input('unknown') !== null || admin_role_from_input(['admin']) !== null) {
+    fwrite(STDERR, 'Unknown or non-string management roles must be rejected.' . PHP_EOL);
+    exit(1);
+}
 if (admin_role_is_valid('unknown')) {
     fwrite(STDERR, 'Unknown management roles must be rejected.' . PHP_EOL);
     exit(1);

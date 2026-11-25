@@ -94,6 +94,16 @@ function admin_role_is_valid(string $role): bool
     return in_array($role, ['admin', 'senior', 'manager', 'supervisor', 'supervisor_manager'], true);
 }
 
+/** Normalize a role received from an account form; missing values default to manager and unknown values are rejected. */
+function admin_role_from_input($value): ?string
+{
+    if ($value === null || $value === '') return 'manager';
+    if (!is_string($value)) return null;
+    $role = trim($value);
+    if ($role === '') return 'manager';
+    return admin_role_is_valid($role) ? $role : null;
+}
+
 /** نقش‌های محدود با دسترسی فقط به کارکنان منتسب‌شده به کد مدیر مستقیم. */
 function admin_role_has_direct_scope(string $role): bool
 {

@@ -351,7 +351,8 @@ try {
             $id = (int)($in['id'] ?? 0);
             $username = trim((string)($in['username'] ?? ''));
             $name = trim((string)($in['name'] ?? ''));
-            $role = in_array($in['role'] ?? '', ['admin', 'senior'], true) ? $in['role'] : 'manager';
+            $role = admin_role_from_input($in['role'] ?? 'manager');
+            if ($role === null) json_out(['ok' => false, 'message' => 'نقش مدیریتی معتبر نیست.'], 422);
             $pc = digits((string)($in['personnel'] ?? ''));
             if ($pc !== '' && !one('SELECT id FROM employees WHERE personnel_code = ? LIMIT 1', [$pc])) {
                 json_out(['ok' => false, 'message' => 'کد پرسنلی در فهرست کارمندان پیدا نشد. ابتدا کارمند را از فهرست انتخاب کنید.']);

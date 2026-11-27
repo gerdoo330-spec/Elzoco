@@ -73,4 +73,33 @@ void main() {
     await tester.tap(find.text('مدیر و سرپرست'));
     expect(selected, 'manager');
   });
+
+  test('employee status badge colors meet WCAG AA contrast', () {
+    double contrastRatio(Color foreground, Color background) {
+      final foregroundLuminance = foreground.computeLuminance();
+      final backgroundLuminance = background.computeLuminance();
+      final lighter = foregroundLuminance > backgroundLuminance
+          ? foregroundLuminance
+          : backgroundLuminance;
+      final darker = foregroundLuminance > backgroundLuminance
+          ? backgroundLuminance
+          : foregroundLuminance;
+      return (lighter + 0.05) / (darker + 0.05);
+    }
+
+    expect(
+      contrastRatio(
+        employeeStatusTextColor(true),
+        employeeStatusBackgroundColor(true),
+      ),
+      greaterThanOrEqualTo(4.5),
+    );
+    expect(
+      contrastRatio(
+        employeeStatusTextColor(false),
+        employeeStatusBackgroundColor(false),
+      ),
+      greaterThanOrEqualTo(4.5),
+    );
+  });
 }

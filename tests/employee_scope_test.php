@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/../src/auth.php';
 require_once __DIR__ . '/../src/jalali.php';
 require_once __DIR__ . '/../src/employee_profile.php';
+require_once __DIR__ . '/../src/promotion.php';
 
 $rows = [
     ['id' => 101, 'personnel_code' => 'EMP-101', 'manager_pc' => 'MGR-001'],
@@ -75,6 +76,19 @@ if (!approval_can_see($supervisor, 'direct', 'MGR-001')
     || approval_can_see($supervisor, 'direct', 'MGR-OTHER')) {
     fwrite(STDERR, 'Supervisor direct-approval scope is incorrect.' . PHP_EOL);
     exit(1);
+}
+
+$promotionRequest = ['stage' => 'direct', 'review_level' => 'direct', 'direct_pc' => 'MGR-001'];
+$otherPromotionRequest = ['stage' => 'direct', 'review_level' => 'direct', 'direct_pc' => 'MGR-OTHER'];
+foreach ($directRoles as $role) {
+    $managerSession = ['role' => $role, 'pc' => 'MGR-001'];
+    if (!promo_can_see($managerSession, $promotionRequest)
+        || !promo_can_decide($managerSession, $promotionRequest)
+        || promo_can_see($managerSession, $otherPromotionRequest)
+        || promo_can_decide($managerSession, $otherPromotionRequest)) {
+        fwrite(STDERR, 'Promotion scope is incorrect for role ' . $role . '.' . PHP_EOL);
+        exit(1);
+    }
 }
 
 $hire = [1405, 7, 1];

@@ -131,7 +131,7 @@ function promo_can_see(array $sess, array $r): bool
     if (is_full_access((string)$sess['role'])) {
         return true;
     }
-    return $sess['role'] === 'manager' && $sess['pc'] !== '' && $sess['pc'] === $r['direct_pc'];
+    return admin_role_has_direct_scope((string)$sess['role']) && $sess['pc'] !== '' && $sess['pc'] === $r['direct_pc'];
 }
 
 function promo_can_decide(array $sess, array $r): bool
@@ -146,7 +146,8 @@ function promo_can_decide(array $sess, array $r): bool
     if (promo_level($r) === 'general') {
         return $sess['role'] === 'senior';
     }
-    return in_array($sess['role'], ['manager', 'senior'], true) && $sess['pc'] !== '' && $sess['pc'] === $r['direct_pc'];
+    return (admin_role_has_direct_scope((string)$sess['role']) || $sess['role'] === 'senior')
+        && $sess['pc'] !== '' && $sess['pc'] === $r['direct_pc'];
 }
 
 /** کارهایی که این کاربر روی این درخواست می‌تواند بکند */
